@@ -1,0 +1,5 @@
+streamlit>=1.40
+PyJWT>=2.8
+segno>=1.6
+fpdf2>=2.7
+tzdata

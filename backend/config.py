@@ -1,31 +1,46 @@
+"""Settings. Read from environment first, then Streamlit secrets, then defaults."""
 import os
-from datetime import timedelta
+from pathlib import Path
 
-from dotenv import load_dotenv
-
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-load_dotenv(os.path.join(BASE_DIR, ".env"))
-
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "sqlite:///" + os.path.join(BASE_DIR, "university.db")
-)
+ROOT = Path(__file__).resolve().parent.parent
 
 
-class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
-    JWT_SECRET = os.environ.get("JWT_SECRET", "dev-jwt-change-me")
-    JWT_EXPIRES = timedelta(hours=8)
-    SQLALCHEMY_DATABASE_URI = DATABASE_URL
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    # SQLite par concurrent writes ke liye timeout. Postgres (Supabase) par alag options.
-    SQLALCHEMY_ENGINE_OPTIONS = (
-        {"connect_args": {"timeout": 30}}
-        if DATABASE_URL.startswith("sqlite")
-        else {"pool_pre_ping": True}
-    )
-    SEMESTER = 3
-    MAX_CREDIT_HOURS = 18
-    SLOT_SIZE = 4              # 4 students ka ek registration slot
-    SLOT_GAP_MINUTES = 5       # har agla slot 5 minute baad khulta hai
-    COURSE_CACHE_SECONDS = 5   # course list cache
-    EXAM_GRACE_SECONDS = 0
+def _load_dotenv():
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+_load_dotenv()
+
+
+def _get(name, default=""):
+    value = os.environ.get(name)
+    if value:
+        return value
+    try:
+        import streamlit as st
+        if name in st.secrets:
+            return str(st.secrets[name])
+    except Exception:
+        pass
+    return default
+
+
+DB_PATH = _get("DB_PATH", str(ROOT / "data" / "university.db"))
+JWT_SECRET = _get("JWT_SECRET", "dev-jwt-secret-change-me")
+SIGN_SECRET = _get("SIGN_SECRET", "dev-sign-secret-change-me")
+APP_URL = _get("APP_URL", "").rstrip("/")
+TZ = _get("APP_TZ", "Asia/Karachi")
+DEMO_MODE = _get("DEMO_MODE", "1") not in ("0", "false", "False")
+
+SEMESTER = 3
+MAX_CREDIT_HOURS = 18
+SLOT_SIZE = 4            # students per registration slot
+SLOT_GAP_MINUTES = 2     # each next slot opens this many minutes later
+COURSE_CACHE_SECONDS = 5
+JWT_HOURS = 8

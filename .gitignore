@@ -1,4 +1,7 @@
-venv/
 __pycache__/
-*.db
+*.pyc
 .env
+data/*.db
+data/*.db-*
+.streamlit/secrets.toml
+venv/
