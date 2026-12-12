@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>University Chaos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{{ page }}" data-exam-id="{{ exam_id or '' }}">
+  <header class="topbar">
+    <a class="brand" href="/">University Chaos</a>
+    <nav>
+      {% if user and user.role == 'student' %}
+        <a href="/dashboard">Dashboard</a>
+        <a href="/fees">Fee</a>
+        <a href="/register-courses">Register</a>
+        <a href="/my-courses">My Courses</a>
+        <a href="/datesheet">Date Sheet</a>
+        <a href="/results">Results</a>
+      {% elif user and user.role == 'admin' %}
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/courses">Courses</a>
+        <a href="/admin/challans">Challans</a>
+        <a href="/admin/window">Window &amp; Reports</a>
+        <a href="/admin/exams">Exams</a>
+        <a href="/admin/results">Results</a>
+      {% endif %}
+      <a href="/verify">Verify Challan</a>
+      {% if user %}
+        <button id="logout-btn" class="link-btn" type="button">Logout</button>
+      {% else %}
+        <a href="/login">Login</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container">
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div id="page-body"><p class="loading">Loading...</p></div>
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
