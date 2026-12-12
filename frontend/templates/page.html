@@ -5,10 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>University Chaos</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script type="importmap">
+  {"imports":{
+    "three":"{{ url_for('static', filename='vendor/three/build/three.module.js') }}",
+    "three/addons/":"{{ url_for('static', filename='vendor/three/addons/') }}"
+  }}
+  </script>
 </head>
 <body data-page="{{ page }}" data-exam-id="{{ exam_id or '' }}">
+  <canvas id="glass-bg" aria-hidden="true"></canvas>
   <header class="topbar">
-    <a class="brand" href="/">University Chaos</a>
+    <a class="brand" href="/"><span class="mark"></span>University Chaos</a>
     <nav>
       {% if user and user.role == 'student' %}
         <a href="/dashboard">Dashboard</a>
@@ -38,5 +45,7 @@
     <div id="page-body"><p class="loading">Loading...</p></div>
   </main>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/motion.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/glass.js') }}"></script>
 </body>
 </html>

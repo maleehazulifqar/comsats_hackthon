@@ -5,6 +5,7 @@
   const examId = body.dataset.examId;
   const $ = (sel) => document.querySelector(sel);
   const root = () => document.getElementById("page-body");
+  const go = (u) => (window.glassGo ? window.glassGo(u) : (location.href = u));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function esc(v) {
@@ -63,14 +64,22 @@
 
   // ---------------- Public ----------------
   function renderLogin() {
-    setBody(`<section class="card narrow"><h2>Login</h2>
+    setBody(`<section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">SMART REGISTRATION &amp; FEE PORTAL</p>
+        <h1>Calm the<br>chaos.</h1>
+        <p class="lead">Fair seats, verified challans and live results &mdash; built to stay up when 8,000 students log in at once.</p>
+        <a class="btn" href="#login-form" id="hero-cta">Sign in</a><a class="link-arrow" href="/verify">Verify a challan &rarr;</a>
+      </div>
+      <section class="card narrow"><h2>Login</h2>
       <form id="login-form">
         <label>Roll number ya email<input id="identifier" required autocomplete="username"></label>
         <label>Password<input id="password" type="password" required autocomplete="current-password"></label>
         <button class="btn" type="submit">Login</button>
       </form>
       <p class="hint">Student: ABB-2026-004 / student123 &nbsp;|&nbsp; Admin: admin@uni.edu / admin123</p>
-    </section>`);
+      </section></section>`);
+    $("#hero-cta").onclick = (e) => { e.preventDefault(); $("#identifier").focus(); };
     $("#login-form").onsubmit = async (e) => {
       e.preventDefault();
       const btn = e.target.querySelector("button");
@@ -81,7 +90,7 @@
           method: "POST",
           body: { identifier: $("#identifier").value.trim(), password: $("#password").value },
         });
-        location.href = d.user.role === "admin" ? "/admin" : "/dashboard";
+        go(d.user.role === "admin" ? "/admin" : "/dashboard");
       } catch (err) {
         flash(err.message, false);
         btn.disabled = false;
@@ -682,7 +691,7 @@
     if (logout) {
       logout.onclick = async () => {
         try { await api("/api/auth/logout", { method: "POST" }); } catch (_) { /* ignore */ }
-        location.href = "/login";
+        go("/login");
       };
     }
     const fn = PAGES[page];
